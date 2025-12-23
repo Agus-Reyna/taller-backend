@@ -13,7 +13,7 @@ router = APIRouter(prefix="/clients", tags=["Clients"])
 @router.post("/", response_model=ClientRead)
 def create_client(
     client: ClientCreate, 
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
     existing_client = db.query(Client).filter(Client.cellphone == client.cellphone).first()
