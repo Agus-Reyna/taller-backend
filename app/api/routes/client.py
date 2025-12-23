@@ -6,12 +6,16 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.client import Client
 from app.schemas.client import ClientCreate, ClientRead, ClientUpdate
-
+from app.core.security import get_current_user
 
 router = APIRouter(prefix="/clients", tags=["Clients"])
 
 @router.post("/", response_model=ClientRead)
-def create_client(client: ClientCreate, db: Session = Depends(get_db)):
+def create_client(
+    client: ClientCreate, 
+    db: Session = Depends(get_db)
+    current_user: dict = Depends(get_current_user)
+):
     existing_client = db.query(Client).filter(Client.cellphone == client.cellphone).first()
     if existing_client:
         raise HTTPException(status_code=400, detail="Cellphone already registered")
@@ -69,7 +73,8 @@ def get_client(id: int, db: Session = Depends(get_db)) -> ClientRead:
 def update_client(
     id: int,
     client_update: ClientUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
 ) -> ClientRead:
     client = db.query(Client).filter(Client.id == id).first()
     if not client:
@@ -85,7 +90,11 @@ def update_client(
     return client
 
 @router.delete("/{id}", status_code=204)
-def delete_client(id: int, db: Session = Depends(get_db)):
+def delete_client(
+    id: int, 
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
     client = db.query(Client).filter(Client.id == id).first()
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
