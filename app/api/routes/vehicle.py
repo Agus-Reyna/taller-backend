@@ -14,7 +14,7 @@ def create_vehicle(
     vehicle: VehicleCreate,
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
-):
+) -> VehicleRead:
 
     existing_client = db.query(Client).filter(Client.id == vehicle.client_id).first()
     if not existing_client:
@@ -23,7 +23,6 @@ def create_vehicle(
     if existing_vehicle:
         raise HTTPException(status_code=400, detail="Plate already registered")
     
-
     db_vehicle = Vehicle(
         client_id=vehicle.client_id,
         brand=vehicle.brand,
@@ -66,7 +65,10 @@ def list_vehicles(
     return vehicles
 
 @router.get("/{id}", response_model=VehicleRead)
-def get_vehicle(id: int, db: Session = Depends(get_db)) -> VehicleRead:
+def get_vehicle(
+    id: int,
+    db: Session = Depends(get_db)
+) -> VehicleRead:
     vehicle = db.query(Vehicle).filter(Vehicle.id == id).first()
     if not vehicle:
         raise HTTPException(status_code=404, detail="Vehicle not found")

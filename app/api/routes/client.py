@@ -17,7 +17,7 @@ def create_client(
     client: ClientCreate, 
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
-):
+) -> ClientRead:
     existing_client = db.query(Client).filter(Client.cellphone == client.cellphone).first()
     if existing_client:
         raise HTTPException(status_code=400, detail="Cellphone already registered")
@@ -66,7 +66,10 @@ def list_clients(
     return clients
 
 @router.get("/{id}", response_model=ClientRead)
-def get_client(id: int, db: Session = Depends(get_db)) -> ClientRead:
+def get_client(
+    id: int,
+    db: Session = Depends(get_db)
+) -> ClientRead:
     client = db.query(Client).filter(Client.id == id).first()
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
@@ -109,7 +112,7 @@ def delete_client(
 def list_client_vehicles(
     client_id: int,
     db: Session = Depends(get_db)
-):
+) -> List[VehicleRead]:
     client = db.query(Client).filter(Client.id == client_id).first()
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
