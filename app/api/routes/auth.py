@@ -8,7 +8,7 @@ from app.core.config import settings
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 
-router = APIRouter()
+router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post("/register", response_model=UserRead, status_code=201)
 def register(
