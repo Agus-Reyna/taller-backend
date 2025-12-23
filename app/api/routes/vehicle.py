@@ -4,8 +4,11 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.vehicle import Vehicle
 from app.models.client import Client
+from app.models.appointment import Appointment
 from app.schemas.vehicle import VehicleCreate, VehicleRead, VehicleUpdate
+from app.schemas.appointment import AppointmentRead
 from app.core.security import get_current_user
+
 
 router = APIRouter(prefix="/vehicles", tags=["Vehicles"])
 
@@ -106,3 +109,13 @@ def delete_vehicle(
     db.delete(vehicle)
     db.commit()
     return
+
+@router.get("/{vehicle_id}/appointments", response_model=List[AppointmentRead])
+def list_vehicle_appointments(
+    vehicle_id: int,
+    db: Session = Depends(get_db)
+):
+    appointments = db.query(Appointment).filter(Appointment.vehicle_id == vehicle_id).all()
+    if not appointments:
+        raise HTTPException(status_code=404, detail="No appointments found for this vehicle")
+    return appointments
