@@ -5,12 +5,14 @@ from pydantic import EmailStr
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.client import Client
+from app.models.vehicle import Vehicle
 from app.schemas.client import ClientCreate, ClientRead, ClientUpdate
+from app.schemas.vehicle import VehicleRead
 from app.core.security import get_current_user
 
 router = APIRouter(prefix="/clients", tags=["Clients"])
 
-@router.post("/", response_model=ClientRead)
+@router.post("/", response_model=ClientRead, status_code=201)
 def create_client(
     client: ClientCreate, 
     db: Session = Depends(get_db),
@@ -19,6 +21,7 @@ def create_client(
     existing_client = db.query(Client).filter(Client.cellphone == client.cellphone).first()
     if existing_client:
         raise HTTPException(status_code=400, detail="Cellphone already registered")
+    
     if client.email:
         existing_email = db.query(Client).filter(Client.email == client.email).first()
         if existing_email:
@@ -59,7 +62,7 @@ def list_clients(
     if updated_at:
         query = query.filter(Client.updated_at == updated_at)
 
-    clients = query.offset(offset).limit(limit).all()
+    clients = query.order_by(Client.id).offset(offset).limit(limit).all()
     return clients
 
 @router.get("/{id}", response_model=ClientRead)
@@ -84,7 +87,6 @@ def update_client(
     for key, value in update_data.items():
         setattr(client, key, value)
 
-    db.add(client)
     db.commit()
     db.refresh(client)
     return client
@@ -102,3 +104,14 @@ def delete_client(
     db.delete(client)
     db.commit()
     return
+
+@router.get("/{client_id}/vehicles", response_model=List[VehicleRead])
+def list_client_vehicles(
+    client_id: int,
+    db: Session = Depends(get_db)
+):
+    client = db.query(Client).filter(Client.id == client_id).first()
+    if not client:
+        raise HTTPException(status_code=404, detail="Client not found")
+    
+    return client.vehicles

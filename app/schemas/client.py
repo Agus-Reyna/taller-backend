@@ -1,5 +1,7 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
+from typing import List
+from app.schemas.vehicle import VehicleRead
 
 # Schema para crear cliente
 class ClientCreate(BaseModel):
@@ -17,6 +19,8 @@ class ClientRead(BaseModel):
     email: EmailStr | None = None
     created_at: datetime
     updated_at: datetime
+
+    vehicles: List[VehicleRead] = []
 
 # Schema para actualizar cliente 
 class ClientUpdate(BaseModel):
