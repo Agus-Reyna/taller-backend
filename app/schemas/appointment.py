@@ -29,5 +29,5 @@ class AppointmentUpdate(BaseModel):
     client_id: int | None = None
     vehicle_id: int | None = None
     mechanic_id: int | None = None
-    date_time: datetime int | None = None
+    date_time: datetime | None = None
     status: str | None = None
