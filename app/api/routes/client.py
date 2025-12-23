@@ -86,7 +86,7 @@ def update_client(
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     
-    update_data = client_update.dict(exclude_unset=True)
+    update_data = client_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(client, key, value)
 

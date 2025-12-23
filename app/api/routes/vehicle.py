@@ -88,7 +88,7 @@ def update_vehicle(
     if not vehicle:
         raise HTTPException(status_code=404, detail="Vehicle not found")
     
-    update_data = vehicle_update.dict(exclude_unset=True)
+    update_data = vehicle_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(vehicle, key, value)
 

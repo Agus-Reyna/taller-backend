@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.appointment import Appointment
+from app.models.vehicle import Vehicle
 from app.schemas.appointment import AppointmentCreate, AppointmentRead, AppointmentUpdate
 from app.core.security import get_current_user
 
@@ -15,12 +16,16 @@ def create_appointment(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ) -> AppointmentRead:
+    vehicle = db.query(Vehicle).filter(Vehicle.id == appointment.vehicle_id).first()
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Vehicle not found")
+
     db_appointment = Appointment(
-    client_id=appointment.client_id,
-    vehicle_id=appointment.vehicle_id,
-    mechanic_id=appointment.mechanic_id,
-    date_time=appointment.date_time,
-    status=appointment.status or "pending"
+        client_id=appointment.client_id,
+        vehicle_id=appointment.vehicle_id,
+        mechanic_id=appointment.mechanic_id,
+        date_time=appointment.date_time,
+        status="pending",
     )
     db.add(db_appointment)
     db.commit()
@@ -73,7 +78,7 @@ def update_appointment(
     appointment = db.query(Appointment).filter(Appointment.id == id).first()
     if not appointment:
         raise HTTPException(status_code=404, detail="Appointment not found")
-    update_data = appointment_update.dict(exclude_unset=True)
+    update_data = appointment_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(appointment, key, value)
     

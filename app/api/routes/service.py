@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.service import Service
+from app.models.appointment import Appointment
 from app.schemas.service import ServiceCreate, ServiceRead, ServiceUpdate
 from app.core.security import get_current_user
 
@@ -14,6 +15,10 @@ def create_service(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ) -> ServiceRead:
+    appointment = db.query(Appointment).filter(Appointment.id == service.appointment_id).first()
+    if not appointment:
+        raise HTTPException(status_code=404, detail="Appointment not found")
+
     db_service = Service(
         appointment_id=service.appointment_id,
         description=service.description,
@@ -58,7 +63,7 @@ def update_service(
     if not service:
         raise HTTPException(status_code=404, detail="Service not found")
     
-    update_data = service_update.dict(exclude_unset=True)
+    update_data = service_update.model_dump(exclude_unset=True)
     for key, value in update_data.items():
         setattr(service, key, value)
     
