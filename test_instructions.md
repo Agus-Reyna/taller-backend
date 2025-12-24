@@ -45,6 +45,12 @@ pytest tests/test_clients.py -v
 pytest tests/test_clients.py::test_create_list_get_update_delete_client -v
 ```
 
+- Poder ver la cobertura total de los test:
+
+```bash
+pytest --cov=app
+```
+
 ## Notas
 - Los tests usan una base de datos SQLite de pruebas (`tests/test.db`), que se crea y elimina automáticamente mediante fixtures.
 - Para los tests se stubbean funciones de autenticación y hashing (por ejemplo passwords y tokens), evitando dependencias externas y simplificando la ejecución.
