@@ -13,8 +13,5 @@ class Client(Base):
     created_at = Column(DateTime, nullable=False, server_default=func.now())
     updated_at = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
-    vehicles = relationship(
-        "Vehicle",
-        back_populates="client",
-        cascade="all, delete-orphan"
-    )
+    vehicles = relationship("Vehicle", back_populates="client", cascade="all, delete-orphan")
+    appointments = relationship("Appointment", back_populates="client", cascade="all, delete-orphan")
