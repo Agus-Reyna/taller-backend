@@ -4,10 +4,13 @@ from app.db.session import engine
 from app.db.base import Base
 from app.api.routes import auth, client, vehicle, appointment, service
 from fastapi.middleware.cors import CORSMiddleware
+from app.db.init_db import create_initial_admin
 
 app = FastAPI()
 
 Base.metadata.create_all(bind=engine)
+
+create_initial_admin()
 
 origins = [
     "http://localhost:5173",
