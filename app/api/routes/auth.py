@@ -5,6 +5,7 @@ from app.models.user import User
 from app.db.session import get_db
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.config import settings
+from app.db.init_db import delete_initial_admin_if_exists
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 
@@ -21,11 +22,16 @@ def register(
     db_user = User(
         email=user.email,
         hashed_password=hash_password(user.password),
-        full_name=user.full_name
+        full_name=user.full_name,
+        role=user.role
     )
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
+    
+    if db_user.role == "admin":
+        delete_initial_admin_if_exists(db)
+    
     return db_user
 
 @router.post("/login", status_code=200)
@@ -36,9 +42,17 @@ def login(
     db_user = db.query(User).filter(User.email == user.email).first()
     if not db_user or not verify_password(user.password, db_user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    access_token = create_access_token(data={"sub": db_user.email})
+    access_token = create_access_token(data={
+        "sub": db_user.email,
+        "role": db_user.role
+    })
     return {
-        "user": db_user, 
+        "user": {
+            "id": db_user.id,
+            "email": db_user.email,
+            "full_name": db_user.full_name,
+            "role": db_user.role
+        }, 
         "access_token": access_token,
          "token_type": "bearer"
     }
